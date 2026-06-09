@@ -88,15 +88,25 @@ console.log("The first button:", firstBtn)
 console.log("Its parent <li>:", firstLi)
 console.log("The <ul> that holds all buttons:", firstLi.parentElement)
 
-questionCard.classList.add("answered")
-// Look at the browser — does the card look different?
-
-questionCard.classList.remove("answered")
-// Back to normal
-
 const totalQuestions = questions.length
 let currentIndex = 0
 let score = 0
+
+function startGame() {
+    // Randomize questions & answers to make the trivia more difficult.
+    questions.sort(() => Math.random() - 0.5)
+
+    // Loop through every question store its old answer value, shuffle and find the new index of the correct answer
+    for (let i = 0; i < questions.length; i++) {
+        const quest = questions[i]
+        const correctIndex = quest.correct
+        const correctAnswer = quest.answers[correctIndex]
+        quest.answers.sort(() => Math.random() - 0.5)
+        quest.correctIndex = quest.answers.indexOf(correctAnswer)
+    }
+
+    loadQuestion(0)
+}
 
 function loadQuestion(index) {
     // 1. Get the current question object out of the questions array using index
@@ -251,8 +261,11 @@ endScreen.addEventListener("click", (event) => {
     questionCard.classList.remove("hidden")
 
     // 5. Load the first question
-    loadQuestion(0)
+    // loadQuestion(0)
+    startGame()
   } else {
     return 0
   }
 })
+
+startGame()
