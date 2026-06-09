@@ -7,47 +7,57 @@ const questions = [
       "Linus Torvalds",
       "Ada Lovelace"
     ],
-    correct: 0  // index of the correct answer in the answers array
+    correct: 0,  // index of the correct answer in the answers array
+    correctValue: "",
+    explanation: "",
   },
   {
-    text: "Question 2 test",
+    text: "How many continents are there on Earth?",
     answers: [
-      "A",
-      "B",
-      "C",
-      "D"
+      "7",
+      "6",
+      "9",
+      "8"
     ],
-    correct: 1  // index of the correct answer in the answers array
+    correct: 0,  // index of the correct answer in the answers array
+    correctValue: "",
+    explanation: "There are only 7 continents: Australia, Asia, Europe, Africa, North America, South America, Antartica"
   },
   {
-    text: "Question 3 test",
+    text: "What does CPU stand for?",
     answers: [
-      "A",
-      "B",
-      "C",
-      "D"
+      "Core Power Unit",
+      "Computer Preprocessor Unit",
+      "Central Processing Unit",
+      "Control Protocol Unit"
     ],
-    correct: 2  // index of the correct answer in the answers array
+    correct: 2,  // index of the correct answer in the answers array
+    correctValue: "",
+    explanation: "CPU stands for Center Processing Unit.",
   },
   {
-    text: "Question 4 test",
+    text: "What country invented French Fries?",
     answers: [
-      "A",
-      "B",
-      "C",
-      "D"
+      "Ireland",
+      "United States",
+      "France",
+      "Belgium"
     ],
-    correct: 3  // index of the correct answer in the answers array
+    correct: 3,  // index of the correct answer in the answers array
+    correctValue: "",
+    explanation: "Despite the name, French Fries were actually invented in Belgium. ",
   },
   {
-    text: "Question 5 Test",
+    text: "Solve for x: 5x - 10 = 20",
     answers: [
-      "A",
-      "B",
-      "C",
-      "D"
+      "5",
+      "2",
+      "6",
+      "4"
     ],
-    correct: 2  // index of the correct answer in the answers array
+    correct: 2,  // index of the correct answer in the answers array
+    correctValue: "",
+    explanation: "Step 1: Start by adding 10 on both sides (5x = 30). Step 2: Isolate x by diving by 5 on both sides (5x/5 = 30/5). Step 3: x = 6.",
   },
 ]
 
@@ -60,6 +70,10 @@ const questionCard = document.getElementById("question-card") // select #questio
 const answerList = document.getElementById("answer-list") // select #answer-list      → store in answerList
 const nextButton = document.getElementById("next-btn") // select #next-btn         → store in nextBtn
 const endScreen = document.getElementById("end-screen") // select #end-screen       → store in endScreen
+const explanationText = document.getElementById("explanation-text")
+const explanationCard = document.getElementById("explanation-card")
+const progressBar = document.getElementById("progress-bar")
+const timerBar = document.getElementById("timer-bar")
 
 const answerBtnsCollection = document.getElementsByClassName("answer-btn")
 const answerBtnsNodeList = document.querySelectorAll(".answer-btn") // select ".answer-btn" using querySelectorAll → store in answerBtnsNodeList
@@ -77,7 +91,7 @@ console.log(answerBtnsNodeList.forEach)
 
 console.log(btnArray)
 
-gameTitle.textContent = "⚡ Quick Fire Trivia"
+gameTitle.textContent = "⚡ Quick Fire Trivia ⚡"
 console.log("First question:", questionText.textContent)
 questionNumber.textContent = questionNumber.textContent.toUpperCase()
 
@@ -93,22 +107,41 @@ let currentIndex = 0
 let score = 0
 
 function startGame() {
+    progressBar.value = 0
     // Randomize questions & answers to make the trivia more difficult.
     questions.sort(() => Math.random() - 0.5)
 
     // Loop through every question store its old answer value, shuffle and find the new index of the correct answer
     for (let i = 0; i < questions.length; i++) {
-        const quest = questions[i]
-        const correctIndex = quest.correct
-        const correctAnswer = quest.answers[correctIndex]
+        let quest = questions[i]
+        const oldIndex = quest.correct
+        const correctAnswer = quest.answers[oldIndex]
+        //console.log("Correct Answer:", correctAnswer)
         quest.answers.sort(() => Math.random() - 0.5)
-        quest.correctIndex = quest.answers.indexOf(correctAnswer)
+        const newIndex = quest.answers.indexOf(correctAnswer)
+        quest.correct = newIndex
+        quest.correctValue = correctAnswer
+        //console.log("DEBUG: Old correct index:", oldIndex, "Correct value: ",correctAnswer)
+        //console.log("DEBUG: New correct index:", newIndex, "Correct value: ",correctAnswer)
     }
 
     loadQuestion(0)
 }
 
+function startTimer(timerAmount) {
+    const sub_interval = (100 / timerAmount)
+    let timer = setInterval(() => {
+        if (timerBar.value == 0) {
+            clearInterval(timer) // Clears interval in browser
+        }
+        timerBar.value -= sub_interval
+    }, 1000);
+}
+
 function loadQuestion(index) {
+    // Starts a 30 second timer for each question
+    startTimer(30)
+    
     // 1. Get the current question object out of the questions array using index
     let quest = questions[index]
 
@@ -117,7 +150,7 @@ function loadQuestion(index) {
     questionNumber.textContent = "Question " + (index+1) + " of " + totalQuestions
 
     // 3. Update questionText.textContent with the question's text
-    questionText.text = quest.text
+    questionText.textContent = quest.text
 
     // 4. Loop over the four answer buttons and for each one:
     //    - Set its textContent to the matching answer from the question object
@@ -132,9 +165,12 @@ function loadQuestion(index) {
 
     // 5. Hide the next button
     nextButton.className = "hidden"
+    explanationCard.classList.add("hidden")
 
     // 6. Remove the "answered" class from questionCard
     questionCard.classList.remove("answered")
+
+    updateDisplay()
 }
 
 answerList.addEventListener("click", (event) => {
@@ -146,9 +182,13 @@ answerList.addEventListener("click", (event) => {
 
   // 3. Get the correct answer index from the current question in the data array
   if (event.target.tagName == "BUTTON") {
+    const quest = questions[currentIndex]
     const btnArray = Array.from(answerBtnsNodeList)
     const index = btnArray.indexOf(event.target)
     const correctIndex = questions[currentIndex].correct
+
+    //console.log("DEBUG: clicked button index:", index)
+    //console.log(correctIndex)
 
     // 4. Compare: did the player pick the right one?
     //    - If correct: add the "correct" class to the clicked button, increment score,
@@ -158,9 +198,11 @@ answerList.addEventListener("click", (event) => {
     if (index == correctIndex) {
         event.target.classList.add("correct")
         score++;
-        scoreDisplay.textContent = score
+        //scoreDisplay.textContent = score
     } else {
         event.target.classList.add("wrong")
+        explanationCard.classList.remove("hidden")
+        explanationText.textContent = quest.explanation
     }
 
     // 5. Disable all four answer buttons so the player can't change their answer
@@ -182,6 +224,7 @@ answerList.addEventListener("click", (event) => {
     // What is the difference between event.target and event.currentTarget here?
     // event.target  → The thing that triggered the event 
     // event.currentTarget → The parent of the thing that triggered the event
+    updateDisplay()
   } else {
     return 0
   }
@@ -190,7 +233,6 @@ answerList.addEventListener("click", (event) => {
 nextButton.addEventListener("click", () => {
   // 1. Increment currentIndex
   currentIndex++
-
   if (currentIndex < questions.length) {
     // 2. If there are more questions left (currentIndex < questions.length):
     //    - Call loadQuestion with the updated index
@@ -199,8 +241,18 @@ nextButton.addEventListener("click", () => {
     // 3. Otherwise the game is over — call showEndScreen()
     showEndScreen()
   }
-
+  updateDisplay()
 })
+
+function updateDisplay() {
+    // Update score
+    scoreDisplay.textContent = score
+
+    // Update progress bar
+    const percentage = (currentIndex / totalQuestions) * 100
+    progressBar.value = percentage
+    
+}
 
 function showEndScreen() {
   // 1. Hide the question card
