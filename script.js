@@ -94,6 +94,7 @@ questionCard.classList.add("answered")
 questionCard.classList.remove("answered")
 // Back to normal
 
+const totalQuestions = questions.length
 let currentIndex = 0
 let score = 0
 
@@ -103,7 +104,7 @@ function loadQuestion(index) {
 
     // 2. Update questionNumber.textContent — should read "Question X of Y"
     //    hint: use index + 1 for the display number, questions.length for the total
-    questionNumber.textContent = "Question " + (index+1) + " of " + questions.length
+    questionNumber.textContent = "Question " + (index+1) + " of " + totalQuestions
 
     // 3. Update questionText.textContent with the question's text
     questionText.text = quest.text
@@ -147,6 +148,7 @@ answerList.addEventListener("click", (event) => {
     if (index == correctIndex) {
         event.target.classList.add("correct")
         score++;
+        scoreDisplay.textContent = score
     } else {
         event.target.classList.add("wrong")
     }
@@ -159,7 +161,7 @@ answerList.addEventListener("click", (event) => {
 
     // 6. Add "answered" to questionCard and remove "hidden" from nextBtn
     questionCard.classList.add("answered")
-    nextButton.remove("hidden")
+    nextButton.classList.remove("hidden")
     console.log(event.target)
     console.log(event.currentTarget)
 
@@ -175,4 +177,82 @@ answerList.addEventListener("click", (event) => {
   }
 })
 
-loadQuestion(0)
+nextButton.addEventListener("click", () => {
+  // 1. Increment currentIndex
+  currentIndex++
+
+  if (currentIndex < questions.length) {
+    // 2. If there are more questions left (currentIndex < questions.length):
+    //    - Call loadQuestion with the updated index
+    loadQuestion(currentIndex)
+  } else {
+    // 3. Otherwise the game is over — call showEndScreen()
+    showEndScreen()
+  }
+
+})
+
+function showEndScreen() {
+  // 1. Hide the question card
+  questionCard.classList.add("hidden")
+
+  // 2. Show the end screen (it started with class="hidden" — remove that now)
+  endScreen.classList.remove("hidden")
+
+  // 3. Create an <h2> and set its textContent to show the final score
+  //    e.g. "You scored 3 out of 5"
+  //    hint: use the score and questions.length variables
+  const percentage = (score / totalQuestions) * 100
+  const finalScore = document.createElement('h2')
+  finalScore.textContent = "You got a score of " + score + "/" + totalQuestions + " (" + percentage +"%)"
+
+  // 4. Create a <p> for an encouragement message
+  //    Write a conditional with at least two different messages
+  //    (e.g. one for a perfect score, one for passing, one for failing)
+  const message = document.createElement('h2')
+  if (percentage >= 100) {
+    message.textContent = "You got a perfect score!"
+  } else if (percentage < 100 && percentage > 50) {
+    message.textContent = "You passed!"
+  } else {
+    message.textContent = "You failed..."
+  }
+
+  // 5. Create a <button>, set its id to "restart-btn" and its textContent to "Play Again"
+  const restart = document.createElement('button')
+  restart.id = "restart-btn"
+  restart.textContent = "Play Again"
+
+  // 6. Append all three elements to endScreen
+  //    note: createElement builds the node in memory — appendChild is what puts it on the page
+  endScreen.appendChild(finalScore)
+  endScreen.appendChild(message)
+  endScreen.appendChild(restart)
+}
+
+endScreen.addEventListener("click", (event) => {
+  // 1. Return early if the clicked element is not the restart button
+  //    hint: check event.target.id
+  //    think: why can't we just do document.getElementById("restart-btn") at the top of the file?
+  //    (my answer: because it doesn't exist yet.)
+  if (event.target.id == "restart-btn") {
+    // 2. Reset both state variables (score and currentIndex) to 0
+    //    - Also update scoreDisplay.textContent so the header reflects the reset
+    score = 0
+    currentIndex = 0
+    scoreDisplay.textContent = score
+
+    // 3. Clear everything showEndScreen built
+    //    hint: setting endScreen.innerHTML to "" removes all child elements at once
+    endScreen.innerHTML = ""
+
+    // 4. Bring the question card back
+    questionCard.classList.remove("answered")
+    questionCard.classList.remove("hidden")
+
+    // 5. Load the first question
+    loadQuestion(0)
+  } else {
+    return 0
+  }
+})
