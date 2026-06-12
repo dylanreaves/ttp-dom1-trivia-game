@@ -14,23 +14,27 @@
     </header>
 
     <section id="question-card">    
-        <p id="question-number">Question 1 of 5</p>
+        <!-- <p id="question-number">Question X of Y</p> !-->
+        <div id="question-number">Question X of Y</div>
         <div id="progress-div">
             <progress id="progress-bar" class="progress-bar" max="100" value="0">0%</progress>
         </div>
-        <h2 id="question-text">Who invented the World Wide Web?</h2>
+        <h2 id="question-text">[Question Text goes Here]</h2>
+        <div id="timer-display">Time left: <span id="time-left">30</span>
+            <span id="time-out-message" class="hidden"> - Ran out of time! <span>
+        </div>
         <progress id="timer-bar" class="timer-bar" max="100" value="100">0%</progress>
         <ul id="answer-list">
-            <li><button class="answer-btn">Tim Berners-Lee</button></li>
-            <li><button class="answer-btn">Bill Gates</button></li>
-            <li><button class="answer-btn">Linus Torvalds</button></li>
-            <li><button class="answer-btn">Ada Lovelace</button></li>
+            <li><button class="answer-btn">Answer Button 1</button></li>
+            <li><button class="answer-btn">Answer Button 2</button></li>
+            <li><button class="answer-btn">Answer Button 3</button></li>
+            <li><button class="answer-btn">Answer Button 4</button></li>
         </ul>
         <section id="explanation-card" class="hidden">
             <div id="explanation-title">Explanation:</div>
             <div id="explanation-text"> </div>
         </section>
-        <button id="next-btn" class="">Next Question →</button>
+        <button id="next-btn" class="hidden">Next Question →</button>
     </section>
 
     <section id="end-screen" class="hidden"></section>
